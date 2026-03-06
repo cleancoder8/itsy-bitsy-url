@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ShortenForm } from "@/components/ShortenForm";
 import { ShieldCheck, Zap, Globe } from "lucide-react";
 
@@ -70,7 +71,7 @@ function FeatureCard({
   title,
   description,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   description: string;
 }) {
@@ -80,7 +81,7 @@ function FeatureCard({
         {icon}
       </div>
       <h3 className="text-lg font-semibold text-white">{title}</h3>
-      <p className="text-white/60 leading-relaxed">{description}</p>
+      <p className="text-white/70 leading-relaxed">{description}</p>
     </div>
   );
 }
