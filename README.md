@@ -2,6 +2,22 @@
 
 A production-ready URL shortener built with Next.js, TypeScript, **Vercel KV**, and Tailwind CSS.
 
+## Code Coverage
+
+Coverage is measured with Jest (v8 provider). Run `npm run test:coverage` to regenerate.
+
+| File                         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Lines  |
+| ---------------------------- | ------- | -------- | ------- | ------- | ---------------- |
+| **All files**                | 92.96   | 93.18    | 86.66   | 92.96   |                  |
+| app/layout.tsx               | 100     | 100      | 100     | 100     |                  |
+| app/page.tsx                 | 100     | 100      | 100     | 100     |                  |
+| app/[shortId]/page.tsx       | 100     | 100      | 100     | 100     |                  |
+| app/api/shorten/route.ts     | 100     | 100      | 100     | 100     |                  |
+| components/ShortenForm.tsx   | 82.07   | 76.92    | 66.66   | 82.07   | 42-43,157-168,176-199 |
+| lib/kv.ts                    | 100     | 100      | 100     | 100     |                  |
+| lib/ratelimit.ts             | 100     | 100      | 100     | 100     |                  |
+| lib/shortId.ts               | 100     | 100      | 100     | 100     |                  |
+
 ## Features
 
 - **Short ID Generation**: Uses UUID v4 -> Base64 -> Trimmed to 10 chars for secure, collision-resistant IDs.
