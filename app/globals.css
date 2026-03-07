@@ -48,5 +48,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animated-gradient {
     animation: none;
+    background-position: 50% 50%;
   }
 }
