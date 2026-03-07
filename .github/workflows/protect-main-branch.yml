@@ -1,0 +1,89 @@
+name: Protect Main Branch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/protect-main-branch.yml"
+  workflow_dispatch:
+
+jobs:
+  protect:
+    name: Apply Branch Protection Rules
+    runs-on: ubuntu-latest
+    permissions:
+      # Required to create and manage repository rulesets for branch protection
+      administration: write
+
+    steps:
+      - name: Apply branch protection ruleset
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Delete any existing ruleset named "Protect main branch" to avoid duplicates
+            const { data: rulesets } = await github.rest.repos.getRepoRulesets({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            });
+
+            for (const ruleset of rulesets) {
+              if (ruleset.name === "Protect main branch") {
+                await github.rest.repos.deleteRepoRuleset({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  ruleset_id: ruleset.id,
+                });
+                console.log(`Deleted existing ruleset: ${ruleset.name} (id=${ruleset.id})`);
+              }
+            }
+
+            // Create the branch protection ruleset
+            const response = await github.rest.repos.createRepoRuleset({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: "Protect main branch",
+              target: "branch",
+              enforcement: "active",
+              conditions: {
+                ref_name: {
+                  include: ["refs/heads/main"],
+                  exclude: [],
+                },
+              },
+              rules: [
+                {
+                  type: "deletion",
+                },
+                {
+                  type: "non_fast_forward",
+                },
+                {
+                  type: "pull_request",
+                  parameters: {
+                    required_approving_review_count: 1,
+                    dismiss_stale_reviews_on_push: true,
+                    require_code_owner_review: true,
+                    require_last_push_approval: false,
+                    allowed_merge_methods: ["squash", "merge", "rebase"],
+                  },
+                },
+                {
+                  type: "required_status_checks",
+                  parameters: {
+                    strict_required_status_checks_policy: true,
+                    do_not_enforce_on_create: false,
+                    required_status_checks: [
+                      {
+                        context: "Lint, Test & Build",
+                        // 15368 is the GitHub Actions app integration ID
+                        integration_id: 15368,
+                      },
+                    ],
+                  },
+                },
+              ],
+            });
+
+            console.log(`Branch protection ruleset created: "${response.data.name}" (id=${response.data.id})`);
+            console.log(`Enforcement: ${response.data.enforcement}`);
+            console.log(`Rules applied: ${response.data.rules.map(r => r.type).join(", ")}`);
