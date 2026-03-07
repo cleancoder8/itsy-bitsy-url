@@ -56,52 +56,57 @@ export function ShortenForm() {
 
   return (
     <div className="w-full max-w-xl mx-auto">
-      <form onSubmit={handleSubmit} className="relative group">
-        <div className="relative flex items-center">
-          <input
-            type="url"
-            placeholder="Paste your long URL here..."
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            required
-            className={twMerge(
-              "w-full px-6 py-4 text-lg bg-white border-2 rounded-xl outline-none transition-all duration-200",
-              "placeholder:text-gray-400 text-gray-900",
-              "focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10",
-              error
-                ? "border-red-300 focus:border-red-500 focus:ring-red-500/10"
-                : "border-gray-200"
-            )}
-          />
-          <button
-            type="submit"
-            disabled={isLoading || !url}
-            className={twMerge(
-              "absolute right-2 top-2 bottom-2 px-6 rounded-lg font-medium text-white transition-all duration-200",
-              "bg-gray-900 hover:bg-gray-800 active:scale-95",
-              "disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
-            )}
-          >
-            {isLoading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <span className="flex items-center gap-2">
-                Shorten <ArrowRight className="w-4 h-4" />
-              </span>
-            )}
-          </button>
-        </div>
-        {error && (
-          <p className="mt-2 text-sm text-red-500 ml-2 animate-in slide-in-from-top-1 fade-in">
-            {error}
-          </p>
-        )}
-      </form>
+      {/* Glass form card */}
+      <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-2xl p-6 shadow-2xl">
+        <form onSubmit={handleSubmit}>
+          <div className="flex flex-col gap-3">
+            <input
+              type="url"
+              placeholder="Paste your long URL here..."
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              required
+              className={twMerge(
+                "w-full px-5 py-4 text-base bg-white/15 border border-white/20 rounded-xl outline-none transition-all duration-200",
+                "placeholder:text-white/40 text-white",
+                "focus:border-white/50 focus:ring-2 focus:ring-white/20",
+                error ? "border-red-400/60 focus:border-red-400/80" : ""
+              )}
+            />
+            <button
+              type="submit"
+              disabled={isLoading || !url}
+              className={twMerge(
+                "w-full py-4 rounded-xl font-semibold text-gray-900 bg-white transition-all duration-200",
+                "hover:bg-white/90 hover:scale-[1.02] active:scale-[0.98]",
+                "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              )}
+            >
+              {isLoading ? (
+                <span className="flex items-center justify-center gap-2">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                  Shortening…
+                </span>
+              ) : (
+                <span className="flex items-center justify-center gap-2">
+                  Shorten <ArrowRight className="w-4 h-4" />
+                </span>
+              )}
+            </button>
+          </div>
+          {error && (
+            <p className="mt-3 text-sm text-red-300 ml-1 animate-in slide-in-from-top-1 fade-in">
+              {error}
+            </p>
+          )}
+        </form>
+      </div>
 
+      {/* Result card */}
       {result && (
-        <div className="mt-8 p-6 bg-white border border-gray-200 rounded-xl shadow-sm animate-in slide-in-from-top-2 fade-in">
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium text-gray-500 uppercase tracking-wider">
+        <div className="mt-4 p-6 bg-white/15 backdrop-blur-xl border border-white/20 rounded-2xl shadow-2xl animate-in slide-in-from-bottom-4 fade-in">
+          <div className="flex flex-col gap-3">
+            <span className="text-xs font-semibold text-white/50 uppercase tracking-widest">
               Your Short Link
             </span>
             <div className="flex items-center gap-3">
@@ -109,37 +114,35 @@ export function ShortenForm() {
                 href={result.shortUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-2xl font-medium text-blue-600 hover:underline truncate"
+                className="text-2xl font-bold text-white hover:text-white/80 transition-colors truncate"
               >
                 {result.shortUrl}
               </a>
               <button
                 onClick={copyToClipboard}
-                className="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
+                className="shrink-0 p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
                 title="Copy to clipboard"
               >
                 {copied ? (
-                  <Check className="w-5 h-5 text-green-500" />
+                  <Check className="w-5 h-5 text-emerald-400" />
                 ) : (
                   <Copy className="w-5 h-5" />
                 )}
               </button>
             </div>
-            <div className="mt-2 text-sm text-gray-500 truncate">
+            <div className="text-sm text-white/40 truncate">
               Original: {result.originalUrl}
             </div>
 
             {/* QR Code section */}
-            <div className="mt-4 flex flex-col md:flex-row items-start md:items-center gap-4">
-              {/* Use a public QR image generator to avoid extra dependencies. */}
+            <div className="mt-3 pt-4 border-t border-white/10 flex flex-col md:flex-row items-start md:items-center gap-4">
               <img
                 src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
                   result.shortUrl
                 )}`}
                 alt="QR code"
-                className="w-40 h-40 bg-white border rounded-md"
+                className="w-36 h-36 rounded-lg border border-white/20 bg-white p-1"
               />
-
               <div className="flex flex-col gap-2">
                 <a
                   href={`https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(
@@ -147,7 +150,7 @@ export function ShortenForm() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-block px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800"
+                  className="inline-block px-4 py-2 bg-white/15 border border-white/20 text-white text-sm rounded-lg hover:bg-white/25 transition-colors"
                 >
                   Open QR (larger)
                 </a>
@@ -166,11 +169,10 @@ export function ShortenForm() {
                         // ignore clipboard failures
                       }
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 text-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white/15 border border-white/20 text-white text-sm rounded-lg hover:bg-white/25 transition-colors"
                   >
                     {qrCopied ? "Link copied" : "Copy QR link"}
                   </button>
-
                   <button
                     onClick={async () => {
                       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=${encodeURIComponent(
@@ -185,19 +187,16 @@ export function ShortenForm() {
                         const objectUrl = URL.createObjectURL(blob);
                         const a = document.createElement("a");
                         a.href = objectUrl;
-                        // include a short file name using the short URL
-                        const fileName = `itsybitsy-qr.png`;
-                        a.download = fileName;
+                        a.download = "itsybitsy-qr.png";
                         document.body.appendChild(a);
                         a.click();
                         a.remove();
-                        // revoke after a short delay to ensure download started
                         setTimeout(() => URL.revokeObjectURL(objectUrl), 5000);
                       } catch {
-                        // If fetch/download fails, we silently ignore. The user said they'll handle CORS.
+                        // ignore
                       }
                     }}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-500"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white text-gray-900 text-sm font-semibold rounded-lg hover:bg-white/90 transition-colors"
                   >
                     Download QR
                   </button>

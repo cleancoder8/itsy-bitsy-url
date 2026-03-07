@@ -9,7 +9,7 @@ describe('Home page', () => {
     const html = renderToStaticMarkup(<Home />);
 
     expect(html).toContain('ItsyBitsy');
-    expect(html).toContain('Shorten your links');
+    expect(html).toContain('Make it');
     // Footer has current year
     expect(html).toContain(new Date().getFullYear().toString());
   });
