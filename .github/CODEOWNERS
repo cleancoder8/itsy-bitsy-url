@@ -1,0 +1,5 @@
+# Code Owners for itsy-bitsy-url
+# These users are automatically requested for review when a PR is opened.
+# Paired with branch protection, they must approve before merging.
+
+* @cleancoder8
